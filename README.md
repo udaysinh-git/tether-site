@@ -8,11 +8,14 @@
 
 ## What's here
 
-A static site with no build step and no framework, served by GitHub Pages from `main` with the custom domain in `CNAME`.
+A static site with no build step and no framework, deployed by Vercel from `main`.
 
 ```
 index.html         home page: hero, live demos, setup player, safety, community, questions
 guide/index.html   how to let Claude Code or Codex use your real browser
+changelog/         what changed in each version
+vs/                Tether compared with Gemini in Chrome
+privacy/           privacy policy
 404.html
 assets/
   site.css         layout, palette and motion

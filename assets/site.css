@@ -610,3 +610,43 @@ h2 { font: 650 clamp(30px, 3.6vw, 42px)/1.12 var(--head); letter-spacing: -0.02e
 .article a { color: var(--gold); text-underline-offset: 3px; }
 .foot-bottom a { color: var(--text-2); text-decoration: none; }
 .foot-bottom a:hover { color: var(--text); }
+
+/* 11 · flows */
+.stage:has(> .flowdemo) { grid-template-columns: minmax(0, 1fr); }
+.flowdemo { grid-template-columns: minmax(0, 1fr); min-width: 0; width: 100%; max-width: 540px; border-radius: 22px; background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line); padding: 18px; display: grid; gap: 14px; }
+.flowdemo .fhead { display: flex; align-items: center; gap: 12px; }
+.flowdemo .fhead .t { font-weight: 600; }
+.flowdemo .fhead .s { color: var(--text-2); font-size: 13px; }
+.flowdemo .fin { margin-left: auto; height: 30px; display: inline-flex; align-items: center; gap: 5px; padding: 0 12px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); font-size: 12.5px; white-space: nowrap; }
+.flowdemo .fin b { font-weight: 600; }
+.flowdemo .fsteps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.flowdemo .fstep { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 11px; font-size: 13px; color: var(--text-2); transition: background-color 0.25s, color 0.25s; }
+.flowdemo .fstep.now { background: var(--raised); color: var(--text); }
+.flowdemo .fstep.done { color: #d9d5cb; }
+.flowdemo .fstep b { font-weight: 600; color: var(--text); }
+.flowdemo .fstep .k { width: 38px; color: var(--text-3); font-size: 11.5px; font-weight: 600; flex: none; }
+.flowdemo .fstep .what { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.flowdemo .ftick { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text-3); display: grid; place-items: center; flex: none; transition: background-color 0.25s, box-shadow 0.25s; }
+.flowdemo .ftick svg { width: 11px; height: 11px; fill: none; stroke: var(--gold-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; scale: 0.4; transition: opacity 0.2s, scale 0.45s var(--pop); }
+.flowdemo .fstep.done .ftick { background: var(--gold); box-shadow: none; }
+.flowdemo .fstep.done .ftick svg { opacity: 1; scale: 1; }
+.flowdemo .fask { margin-left: auto; padding: 3px 10px; border-radius: 999px; background: rgb(224 128 107 / 0.16); color: var(--coral); font-size: 11.5px; font-weight: 600; white-space: nowrap; flex: none; }
+.flowdemo .fask.ok { background: var(--gold-soft); color: var(--gold); }
+.flowdemo .fnote { color: var(--text-3); font-size: 12.5px; min-height: 18px; transition: color 0.3s; }
+.flowdemo .fnote.ok { color: var(--text-2); }
+@media (max-width: 520px) { .flowdemo .fstep .k { display: none; } .flowdemo { padding: 14px; } .flowdemo .fstep { padding: 0 6px; gap: 8px; } .flowdemo .fhead .s { font-size: 12px; } .flowdemo .fin { padding: 0 10px; } }
+
+/* 12 · click by sight */
+.board { position: relative; width: 100%; max-width: 330px; height: 230px; border-radius: 20px; overflow: hidden; background-color: #171717; background-image: radial-gradient(rgb(255 251 240 / 0.09) 1px, transparent 1.2px); background-size: 18px 18px; box-shadow: inset 0 0 0 1px var(--line); }
+.board .shape { position: absolute; transition: transform 0.7s var(--out), box-shadow 0.2s; }
+.board .shape.a { left: 10%; top: 14%; width: 84px; height: 56px; border-radius: 12px; background: #6f6a5c; }
+.board .shape.b { left: 44%; top: 48%; width: 62px; height: 62px; border-radius: 50%; background: #8a5f54; }
+.board .shape.c { left: 70%; top: 14%; width: 58px; height: 58px; border-radius: 14px; background: #55606a; rotate: 12deg; }
+.board .shape.sel { box-shadow: 0 0 0 2px var(--gold); }
+.board .coord { position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 8px; background: rgb(38 38 38 / 0.9); color: #d9d5cb; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* changelog */
+.log h2 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.log h2 small { font: 500 14px/1.4 var(--font); letter-spacing: 0; color: var(--text-3); }
+.log h3 { margin: 26px 0 10px; font: 600 16px/1.3 var(--head); color: var(--text); }
+.log .new { height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); font: 600 12px/1 var(--font); letter-spacing: 0; align-self: center; }

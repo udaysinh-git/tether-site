@@ -540,6 +540,109 @@
     whenVisible(box, () => { const t = setInterval(() => { if (!box.matches(":hover")) push(); }, 3200); return { stop() { clearInterval(t); } }; });
   })();
 
+  // ------------------------------------------------------------ 11 · flows
+  // A saved task replayed in one call. The step that sends something stops
+  // for Allow, as it does in the extension.
+  (() => {
+    const el = $("#flow");
+    const months = ["March", "April", "May"];
+    const tick = '<span class="ftick"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4L18 8.5"/></svg></span>';
+    let n = 0, lp;
+    function draw() {
+      const m = months[n++ % months.length];
+      const steps = [["open", "ledgerly.app/invoices"], ["type", `Search: <b>${m}</b>`], ["click", "<b>Export CSV</b>"], ["click", "<b>Send statement</b>", true], ["wait", "“Statement sent”"]];
+      el.innerHTML = `<div class="fhead"><div><div class="t">month-end-export</div><div class="s">ledgerly.app · ${steps.length} steps</div></div><span class="fin">month = <b>${m}</b></span></div><div class="fsteps">${steps.map(([k, t]) => `<div class="fstep">${tick}<span class="k">${k}</span><span class="what">${t}</span></div>`).join("")}</div><div class="fnote">Running in one call</div>`;
+      return steps;
+    }
+    const finish = (steps) => { const note = $(".fnote", el); note.textContent = `Done: ${steps.length} steps, one call`; note.classList.add("ok"); };
+    const run = () => loop(async (alive) => {
+      const steps = draw();
+      const rows = $$(".fstep", el);
+      await sleep(700);
+      for (let i = 0; i < steps.length; i++) {
+        if (!alive()) return;
+        rows[i].classList.add("now");
+        if (steps[i][2]) {
+          const ask = document.createElement("span");
+          ask.className = "fask swap-in"; ask.textContent = "Waiting for Allow";
+          rows[i].appendChild(ask);
+          await sleep(1500);
+          if (!alive()) return;
+          ask.textContent = "Allowed"; ask.classList.add("ok");
+          await sleep(450);
+        } else await sleep(680);
+        rows[i].classList.remove("now"); rows[i].classList.add("done");
+      }
+      if (!alive()) return;
+      finish(steps);
+      await sleep(2600);
+    });
+    if (reduce) {
+      // No motion: show the finished run.
+      const steps = draw();
+      for (const r of $$(".fstep", el)) r.classList.add("done");
+      finish(steps);
+      return;
+    }
+    demos.flow = () => { lp?.stop(); lp = run(); };
+    whenVisible(el, () => { lp = run(); return { stop() { lp.stop(); } }; });
+  })();
+
+  // ------------------------------------------------------------ 12 · click by sight
+  // A canvas has no outline to read, so the agent works from its screenshot:
+  // it clicks a shape, drags it, then picks another.
+  (() => {
+    const board = $("#sight");
+    board.innerHTML = `<span class="shape a"></span><span class="shape b"></span><span class="shape c"></span><span class="coord"></span>`;
+    const cur = document.createElement("div");
+    cur.className = "agent-cur";
+    cur.innerHTML = `<div class="body"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M1.5 1.5 L1.5 17.5 L5.8 13.6 L8.9 20.5 L11.8 19.2 L8.8 12.5 L14.6 12.5 Z" fill="#d4af37" stroke="#1a1a1a" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tag">Codex</span></div>`;
+    board.appendChild(cur);
+    const A = $(".a", board), C = $(".c", board), coord = $(".coord", board);
+    const mid = (el) => { const d = board.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - d.left + r.width / 2, r.top - d.top + r.height / 2]; };
+    // The agent sees a 1280 by 800 screenshot, so the numbers are in its pixels.
+    const shot = ([x, y]) => `${Math.round((x / board.clientWidth) * 1280)}, ${Math.round((y / board.clientHeight) * 800)}`;
+    const go = ([x, y]) => { cur.style.transform = `translate(${x}px, ${y}px)`; };
+    const say = (t) => { coord.textContent = t; coord.classList.remove("swap-in"); void coord.offsetWidth; coord.classList.add("swap-in"); };
+    const select = (el) => { for (const s of $$(".shape", board)) s.classList.toggle("sel", s === el); };
+    function click([x, y]) {
+      const ring = document.createElement("span");
+      ring.className = "ring"; ring.style.left = `${x}px`; ring.style.top = `${y}px`;
+      board.appendChild(ring); setTimeout(() => ring.remove(), 600);
+      $(".body", cur).animate([{ scale: 1 }, { scale: 0.82, offset: 0.22 }, { scale: 1.1, offset: 0.55 }, { scale: 1 }], { duration: 380 });
+    }
+    if (reduce) {
+      // No motion: one shape picked, with the point it was clicked at.
+      const p = mid(A);
+      go(p); select(A); coord.textContent = `click_at ${shot(p)}`;
+      return;
+    }
+    let lp;
+    const run = () => loop(async (alive) => {
+      A.style.transform = ""; select(null); say("screenshot");
+      go([board.clientWidth * 0.86, board.clientHeight * 0.78]);
+      await sleep(1000);
+      if (!alive()) return;
+      let p = mid(A);
+      go(p); await sleep(760);
+      if (!alive()) return;
+      click(p); select(A); say(`click_at ${shot(p)}`);
+      await sleep(1000);
+      if (!alive()) return;
+      const dy = board.clientHeight * 0.42, q = [p[0], p[1] + dy];
+      A.style.transform = `translateY(${dy}px)`; go(q); say(`drag to ${shot(q)}`);
+      await sleep(1200);
+      if (!alive()) return;
+      p = mid(C);
+      go(p); await sleep(760);
+      if (!alive()) return;
+      click(p); select(C); say(`click_at ${shot(p)}`);
+      await sleep(1900);
+    });
+    demos.sight = () => { lp?.stop(); lp = run(); };
+    whenVisible(board, () => { lp = run(); return { stop() { lp.stop(); } }; });
+  })();
+
   }
 
   // replay buttons
@@ -564,7 +667,7 @@
   // ------------------------------------------------------------ setup player
   // Jelly tabs with a sliding pill; the active tab fills like a segment timer
   // and the player moves on by itself until you pick a step. Each step is a
-  // small live scene: a terminal, an agent picker, a popup pairing itself,
+  // small live scene: a terminal, an agent picker, a popup connecting by itself,
   // and a doctor checklist that ticks through.
   (() => {
     const player = $("#player");
@@ -589,6 +692,7 @@
       "Claude Code": { file: "Terminal", lines: ["claude mcp add --scope user tether -- node /path/to/tether-browser/host/cli.js"] },
       Codex: { file: "~/.codex/config.toml", lines: ["[mcp_servers.tether]", "command = 'node'", "args = ['/path/to/tether-browser/host/cli.js']"] },
       Cursor: { file: ".cursor/mcp.json", lines: ['{ "mcpServers": { "tether": {', '  "command": "node",', '  "args": ["/path/to/tether-browser/host/cli.js"] } } }'] },
+      OpenCode: { file: "~/.config/opencode/opencode.json", lines: ['{ "mcp": { "tether": {', '  "type": "local",', '  "command": ["node", "/path/to/tether-browser/host/cli.js"] } } }'] },
       "Gemini CLI": { file: "~/.gemini/settings.json", lines: ['{ "mcpServers": { "tether": {', '  "command": "node",', '  "args": ["/path/to/tether-browser/host/cli.js"] } } }'] },
     };
     let agent = "Claude Code", browser = "Chrome";
@@ -621,10 +725,10 @@
     const scenes = [
       // 1 · install
       (alive) => {
-        stage.innerHTML = `<div class="scene sc-term"><div class="term"><div class="tbar"><span>Terminal</span>${copyBtn}</div><div class="tbody" id="tb"></div></div><p class="pnote"><b>tether setup</b> prints your pairing key and the lines for your agents, and registers the bridge Firefox uses.</p></div>`;
+        stage.innerHTML = `<div class="scene sc-term"><div class="term"><div class="tbar"><span>Terminal</span>${copyBtn}</div><div class="tbody" id="tb"></div></div><p class="pnote"><b>tether setup</b> adds Tether to Claude Code, Codex, Cursor and OpenCode, links the skill that teaches them to use it, and registers the bridge your browser connects through.</p></div>`;
         $(".pcopy", stage).dataset.copy = "npm install -g tether-browser\ntether setup";
         typeLines($("#tb"), ["npm install -g tether-browser", "tether setup"], alive, {
-          out: [["ok", "added tether-browser"], ["ok", "Firefox bridge registered"], ["key", 'Pairing key <span class="k">k7qm-3vxa-p9dw-r2tn</span>']],
+          out: [["ok", "added tether-browser"], ["ok", "Claude Code: added"], ["ok", "Cursor: added"], ["ok", "Browser bridge registered"]],
         });
       },
       // 2 · agent
@@ -636,7 +740,7 @@
           $(".pcopy", box).dataset.copy = c.lines.join("\n");
           if (!first && !reduce) $(".tbody", box).animate([{ opacity: 0, transform: "translateY(8px)", filter: "blur(5px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" });
         };
-        stage.innerHTML = `<div class="scene sc-agent"><div class="seg" role="radiogroup" aria-label="Agent">${Object.keys(CMDS).map((a) => `<button role="radio" aria-checked="${a === agent}" class="press">${esc(a)}</button>`).join("")}</div><div class="term cfg"></div><p class="pnote"><b>tether setup</b> prints these with your real paths. Any other MCP client runs the same command as a stdio server.</p></div>`;
+        stage.innerHTML = `<div class="scene sc-agent"><div class="seg" role="radiogroup" aria-label="Agent">${Object.keys(CMDS).map((a) => `<button role="radio" aria-checked="${a === agent}" class="press">${esc(a)}</button>`).join("")}</div><div class="term cfg"></div><p class="pnote"><b>tether setup</b> writes these for the agents it finds and leaves the rest of each file alone. For any other MCP client, <b>tether setup --print</b> shows the command to run as a stdio server.</p></div>`;
         draw(true);
         for (const b of $$(".seg button", stage)) b.addEventListener("click", () => {
           agent = b.textContent; auto = false; sound("select");
@@ -649,22 +753,15 @@
         const draw = async () => {
           const box = $(".popup", stage);
           if (browser === "Chrome") {
-            box.innerHTML = `<div class="ph"><span class="pmark"></span><b>Tether</b><span class="pst"><span class="dot grey"></span>Not paired</span></div><div class="pcard"><div class="t">Pair with your agent</div><div class="s">Paste the key that setup printed.</div><div class="prow"><span class="pin"></span><span class="btn amber">Pair</span></div></div>`;
-            const pin = $(".pin", box);
-            await sleep(500);
-            const key = "k7qm-3vxa-p9dw-r2tn";
-            for (let i = 1; i <= key.length && alive(); i++) { pin.textContent = key.slice(0, i); await sleep(45); }
-            if (!alive()) return;
-            await sleep(350);
-            $(".prow .btn", box).classList.add("down"); await sleep(140); $(".prow .btn", box).classList.remove("down");
-            await sleep(120);
+            box.innerHTML = `<div class="ph"><span class="pmark"></span><b>Tether</b><span class="pst"><span class="dot grey"></span>Connecting</span></div><div class="pcard"><div class="t">Connecting to Tether on this computer</div><div class="s">Through the bridge that setup registered.</div></div>`;
+            await sleep(1500);
           }
           if (!alive()) return;
           morph(box, () => {
-            box.innerHTML = `<div class="ph"><span class="pmark"></span><b>Tether</b><span class="pst"><span class="dot beat"></span>Ready</span></div><div class="pcard"><div class="t">${browser === "Chrome" ? "Paired" : "Added from Firefox Add-ons"}</div><div class="s">${browser === "Chrome" ? "Share a tab, or let your agent ask for one." : "No key needed. The bridge supplies it."}</div><span class="btn amber full">Share this tab</span></div>`;
+            box.innerHTML = `<div class="ph"><span class="pmark"></span><b>Tether</b><span class="pst"><span class="dot beat"></span>Ready</span></div><div class="pcard"><div class="t">${browser === "Chrome" ? "Connected" : "Added from Firefox Add-ons"}</div><div class="s">${browser === "Chrome" ? "No key to paste. Share a tab, or let your agent ask for one." : "No key needed. The bridge supplies it."}</div><span class="btn amber full">Share this tab</span></div>`;
           });
         };
-        stage.innerHTML = `<div class="scene sc-ext"><div class="seg" role="radiogroup" aria-label="Browser">${["Chrome", "Firefox"].map((b) => `<button role="radio" aria-checked="${b === browser}" class="press">${b === "Chrome" ? "Chrome, Brave, Edge" : "Firefox, Zen"}</button>`).join("")}</div><div class="popup"></div><p class="pnote">${browser === "Chrome" ? 'Add it from the <a href="https://chromewebstore.google.com/detail/tether/bdkhlojbkkldeehiolelnmnpaanjdncc" rel="noopener">Chrome Web Store</a>, then paste the key <code>tether setup</code> printed.' : 'Add it from <a href="https://addons.mozilla.org/firefox/addon/tether/" rel="noopener">Firefox Add-ons</a>. It works in Zen too, and needs no key.'}</p></div>`;
+        stage.innerHTML = `<div class="scene sc-ext"><div class="seg" role="radiogroup" aria-label="Browser">${["Chrome", "Firefox"].map((b) => `<button role="radio" aria-checked="${b === browser}" class="press">${b === "Chrome" ? "Chrome, Brave, Edge" : "Firefox, Zen"}</button>`).join("")}</div><div class="popup"></div><p class="pnote">${browser === "Chrome" ? 'Add it from the <a href="https://chromewebstore.google.com/detail/tether/bdkhlojbkkldeehiolelnmnpaanjdncc" rel="noopener">Chrome Web Store</a>. It connects by itself once setup has run. If the popup asks for a key, paste the one from <code>tether key</code>.' : 'Add it from <a href="https://addons.mozilla.org/firefox/addon/tether/" rel="noopener">Firefox Add-ons</a>. It works in Zen too, and needs no key.'}</p></div>`;
         for (const b of $$(".seg button", stage)) b.addEventListener("click", () => {
           browser = b.textContent.startsWith("Chrome") ? "Chrome" : "Firefox"; auto = false; sound("select");
           go(2, true);
@@ -673,9 +770,9 @@
       },
       // 4 · doctor
       async (alive) => {
-        const checks = ["Node 22 found", "Host listening on 127.0.0.1:47821", "Pairing key in ~/.tether/config.json", "Claude Code has Tether", "Chrome extension connected", "Firefox bridge registered"];
-        stage.innerHTML = `<div class="scene sc-doc"><div class="term"><div class="tbar"><span>Terminal</span>${copyBtn}</div><div class="tbody"><div class="tl"><span class="pr">›</span><span class="tx">node host/cli.js doctor</span></div><div class="checks"></div></div></div><p class="pnote done-note">Then ask your agent to do something in the browser.</p></div>`;
-        $(".pcopy", stage).dataset.copy = "node host/cli.js doctor";
+        const checks = ["Node 22 found", "Host listening on 127.0.0.1:47821", "Claude Code has Tether", "Cursor has Tether", "Browser bridge registered", "Chrome extension connected"];
+        stage.innerHTML = `<div class="scene sc-doc"><div class="term"><div class="tbar"><span>Terminal</span>${copyBtn}</div><div class="tbody"><div class="tl"><span class="pr">›</span><span class="tx">tether doctor</span></div><div class="checks"></div></div></div><p class="pnote done-note">Then ask your agent to do something in the browser.</p></div>`;
+        $(".pcopy", stage).dataset.copy = "tether doctor";
         const list = $(".checks", stage);
         for (const c of checks) {
           if (!alive()) return;
@@ -776,6 +873,7 @@
       () => `<div class="qv chips">${["Chrome", "Brave", "Edge", "Firefox", "Zen", "LibreWolf", "Floorp", "Waterfox"].map((b, i) => `<span class="qchip" style="--i:${i}">${tick}${b}</span>`).join("")}</div>`,
       () => `<div class="qv files">${[["dark-dashboard.user.css", "Stylus"], ["fill-timesheet.user.js", "Tampermonkey"], ["hide-banners.user.js", "Violentmonkey"]].map(([f, m], i) => `<div class="qfile" style="--i:${i}"><span class="fn">${f}</span><span class="arrow"></span><span class="mgr">${m}</span></div>`).join("")}</div>`,
       () => `<div class="qv flow"><span class="qnode">Claude Code</span><span class="qline"><i></i></span><span class="qnode core">Tether host</span><span class="qline"><i></i></span><span class="qnode">Your browser</span></div>`,
+      () => `<div class="qv files">${[["month-end-export", "month"], ["new-supplier", "name, tax id"], ["friday-timesheet", "no inputs"]].map(([f, m], i) => `<div class="qfile" style="--i:${i}"><span class="fn">${f}</span><span class="arrow"></span><span class="mgr">${m}</span></div>`).join("")}</div>`,
       () => `<div class="qv vote"><button class="qup press" type="button" aria-pressed="${voted}"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span class="qcount">${votes}</span></button><div class="qidea"><b>Your idea goes here</b><small>The most upvoted ideas in the Discord get built first</small></div></div>`,
       () => `<div class="qv versus"><div class="vcol"><small>Gemini in Chrome</small>${["Chrome only", "Gemini only", "Side panel", "Paid plan for auto browse"].map((t, i) => `<span class="vrow" style="--i:${i}">${t}</span>`).join("")}</div><div class="vcol on"><small>Tether</small>${["Chrome, Firefox and forks", "Claude Code, Codex, any MCP agent", "Next to your code and terminal", "Free, runs on your machine"].map((t, i) => `<span class="vrow" style="--i:${i + 1}">${t}</span>`).join("")}</div></div>`,
       () => `<div class="qv ticket"><div class="qticket"><span class="tk-l"><small>Open source · MIT</small><b>Tether</b><span>Free on GitHub</span></span><span class="tk-r"><a class="pill-btn gold press" href="https://github.com/udaysinh-git/tether">GitHub</a></span></div></div>`,
