@@ -20,10 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=s0500a">
+<link rel="stylesheet" href="/assets/site.css?v=s0600a">
 <script src="/assets/sounds.js?v=6fc8774" defer></script>
 <script src="/assets/bg.js?v=6fc8774" defer></script>
-<script src="/assets/site.js?v=s0500a" defer></script>
+<script src="/assets/site.js?v=s0600a" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tether","item":"https://tether.udaysinh.me/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://tether.udaysinh.me/changelog/"}]}]}</script>
 </head>
 <body>
@@ -66,6 +66,7 @@
     <p class="lede-left">Each version of the host and the extension, newest first. To update, run <code>npm install -g tether-browser</code>; the extension updates itself from the Chrome Web Store or Firefox Add-ons.</p>
 
     <nav class="toc" aria-label="Versions">
+      <a href="#v0-6-0">0.6.0</a>
       <a href="#v0-5-0">0.5.0</a>
       <a href="#v0-4-1">0.4.1</a>
       <a href="#v0-4-0">0.4.0</a>
@@ -74,8 +75,33 @@
       <a href="#v0-3-0">0.3.0</a>
     </nav>
 
-    <h2 id="v0-5-0">0.5.0 <span class="new">Latest</span> <small>24 November 2026</small></h2>
-    <p>Setup is one command, Chrome needs no pairing key, and agents can save a task on a site and replay it. It is on npm and Firefox Add-ons now. The Chrome Web Store version follows when Google's review finishes; until then the Chrome extension asks for the key that <code>tether key</code> prints.</p>
+    <h2 id="v0-6-0">0.6.0 <span class="new">Latest</span> <small>27 November 2026</small></h2>
+    <p>Agents can upload files from your computer without a file dialog, and drag things around a page.</p>
+
+    <h3>Uploads</h3>
+    <ul class="plist">
+      <li>The agent points at whatever you would use: an Upload or Attach button, a drop area, a chat box that takes pasted images, or a file input. Tether catches the file dialog the button opens and fills it, drops the files on the area, or pastes them. Before, an upload button opened the system dialog and the agent had to hand the tab to you.</li>
+      <li>If the button opens a menu first ("From computer", "From Drive"), the agent sees the menu and picks the item.</li>
+      <li>It finds files the way you'd describe them: your home folder, a wildcard like <code>invoice-*.pdf</code>, a whole folder, or a file it just downloaded. A wrong name comes back with files of a similar name. Keys, <code>.env</code> files, SSH folders and browser profiles are never uploaded.</li>
+      <li>Every upload asks you first, naming the files, their size and the site. <b>Always here</b> stops asking on that site, and <b>Ask again</b> in the popup brings the question back. In bypass mode uploads go through without asking.</li>
+      <li>In Chrome, turning on <b>Allow access to file URLs</b> on Tether's Details page lets the browser read files from disk itself, with no size limit. Without it, files of up to 50 MB at a time work.</li>
+    </ul>
+
+    <h3>Drag and drop</h3>
+    <ul class="plist">
+      <li>The agent can move a card to another column, put an item before or after another in a list, or drop a file into a folder. It works with the browser's own drag and drop and with drag libraries that wait for a short hold.</li>
+      <li>A column with no button of its own can be named by its heading. A drop onto Delete or Trash waits for your <b>Allow</b>.</li>
+      <li>Drags at a point in a screenshot move like a hand now, so boards that ignored them before respond.</li>
+    </ul>
+
+    <h3>Fixes</h3>
+    <ul class="plist">
+      <li>Uploads over about 750 KB failed in Firefox and in Chrome without a pairing key, because the browser drops messages over 1 MB from the bridge. Big messages now go in parts.</li>
+      <li>Saved flows can upload a file, and a recording where you picked one drafts that step for you.</li>
+    </ul>
+
+    <h2 id="v0-5-0">0.5.0 <small>24 November 2026</small></h2>
+    <p>Setup is one command, Chrome needs no pairing key, and agents can save a task on a site and replay it.</p>
 
     <h3>Setup</h3>
     <ul class="plist">
