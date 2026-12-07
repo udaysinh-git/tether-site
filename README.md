@@ -24,6 +24,7 @@ assets/
   toast-stack.js   stacked toasts that fan out on hover
   sounds.js        short interface sounds made with the Web Audio API
   fonts/           Inter and Plus Jakarta Sans (OFL)
+  launch-film.mp4  the launch film in the hero, with captions in launch-film.vtt
   og.png           link preview image
 llms.txt           a short description of Tether for AI search tools
 sitemap.xml, robots.txt
