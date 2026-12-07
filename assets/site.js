@@ -828,6 +828,24 @@
       b.classList.add("done"); sound("copied");
       setTimeout(() => b.classList.remove("done"), 1600);
     });
+    // One prompt the visitor pastes into their own agent, which then runs the
+    // same steps the player shows.
+    const AGENT_PROMPT = `Set up Tether on this computer. Tether (https://tether.udaysinh.me) is an MCP server and browser extension that lets you work in my real browser, on the tabs I share.
+
+1. Run \`node --version\`. Tether needs Node 20 or newer. If Node is missing or older, stop and tell me.
+2. Run \`npm install -g tether-browser\`.
+3. Run \`tether setup\`. It adds Tether to the agents it finds (Claude Code, Codex, Cursor, OpenCode), links its skill and registers the browser bridge. If you are another MCP client, run \`tether setup --print\` and add the stdio server it shows to your own config.
+4. Ask me which browser I use, give me the matching link and wait until I say the extension is added:
+   Chrome, Brave, Edge: https://chromewebstore.google.com/detail/tether/bdkhlojbkkldeehiolelnmnpaanjdncc
+   Firefox, Zen: https://addons.mozilla.org/firefox/addon/tether/
+5. Run \`tether doctor\` and fix what it reports.
+6. Tell me to restart you so the Tether tools load, then to ask you for something in the browser.`;
+    for (const b of $$(".agentcopy")) b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(AGENT_PROMPT); } catch {}
+      const label = $("span", b);
+      b.classList.add("done"); label.textContent = "Copied"; sound("copied");
+      setTimeout(() => { b.classList.remove("done"); label.textContent = "Copy for my agent"; }, 1600);
+    });
     addEventListener("resize", () => moveJelly());
     let started = false;
     new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { started = true; go(0); } }, { threshold: 0.3 }).observe(player);
