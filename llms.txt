@@ -3,12 +3,16 @@
 > Tether is a free, open source (MIT) project. It is a browser extension and local MCP server that lets AI coding agents (Claude Code, Codex, Cursor, OpenCode, Gemini CLI and any MCP client) use the browser tabs a person shares, signed in as them. Tether runs entirely on the user's machine; what the agent reads goes to that agent's own model provider.
 
 - Agents can read pages as an outline with element references, click, type, fill forms, navigate, drag and drop, upload files from the computer through upload buttons, drop areas or chat boxes without a file dialog (after the user allows it), and take screenshots. On canvas apps they click or drag at a point in a screenshot.
-- Devtools: network requests with bodies, console messages and cookies.
+- Agents read tables, grids and lists as Markdown, CSV or JSON, save a page as a PDF, read several tabs in one call, and handle the alerts, confirm boxes and prompts their actions open.
+- Devtools: network requests with bodies, console messages, cookies, and localStorage, sessionStorage and IndexedDB.
+- Testing: a tab can act like a phone or tablet, with a slow or offline network, dark mode or another location, and one call returns screenshots at several device sizes (Chrome and Edge).
 - Sites can be restyled with UserCSS and changed with userscripts compatible with Stylus and Tampermonkey.
 - Flows: a task on a site saved as steps with inputs, replayed in one call, optionally drafted from a recording of the user doing it.
-- Agents start with 22 tools and load the others (devtools, media, watchers, styles and scripts, site knowledge) when a task needs them. Actions return only what changed on the page.
+- Agents start with 25 tools and load the others (devtools, media, watchers, styles and scripts, testing, site knowledge) when a task needs them. Actions return only what changed on the page.
 - Setup: `npm install -g tether-browser`, then `tether setup`, which adds Tether to Claude Code, Codex, Cursor and OpenCode and registers the bridge browsers connect through, then the extension from its store.
-- Users stay in control: tabs are shared one at a time, agents ask before opening their own window, a visible cursor shows each action, and Pause holds the agent.
+- Users stay in control: tabs are shared one at a time, agents ask before opening their own window and before actions that buy, send or delete, a visible cursor shows each action, and Pause holds the agent.
+- Sites agents can't use: a list of sites (a bank, email, a password manager) that stay closed to agents whatever else is on.
+- Secrets: a password or key saved under a name for one site, which the agent types by name without ever receiving the value.
 - Works with Chrome, Brave, Edge, Firefox and Zen.
 
 ## Links

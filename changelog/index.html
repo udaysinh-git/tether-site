@@ -20,10 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=s0600a">
+<link rel="stylesheet" href="/assets/site.css?v=s0700a">
 <script src="/assets/sounds.js?v=6fc8774" defer></script>
 <script src="/assets/bg.js?v=6fc8774" defer></script>
-<script src="/assets/site.js?v=s0600a" defer></script>
+<script src="/assets/site.js?v=s0700a" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tether","item":"https://tether.udaysinh.me/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://tether.udaysinh.me/changelog/"}]}]}</script>
 </head>
 <body>
@@ -66,6 +66,8 @@
     <p class="lede-left">Each version of the host and the extension, newest first. To update, run <code>npm install -g tether-browser</code>; the extension updates itself from the Chrome Web Store or Firefox Add-ons.</p>
 
     <nav class="toc" aria-label="Versions">
+      <a href="#v0-7-1">0.7.1</a>
+      <a href="#v0-7-0">0.7.0</a>
       <a href="#v0-6-0">0.6.0</a>
       <a href="#v0-5-0">0.5.0</a>
       <a href="#v0-4-1">0.4.1</a>
@@ -75,7 +77,70 @@
       <a href="#v0-3-0">0.3.0</a>
     </nav>
 
-    <h2 id="v0-6-0">0.6.0 <span class="new">Latest</span> <small>27 November 2026</small></h2>
+    <h2 id="v0-7-1">0.7.1 <span class="new">Latest</span> <small>7 December 2026</small></h2>
+    <ul class="plist">
+      <li>The question before an upload was too narrow for its three buttons, so Allow hung outside the box. It is wider now, and on a narrow window the buttons go under the text.</li>
+    </ul>
+
+    <h2 id="v0-7-0">0.7.0 <small>7 December 2026</small></h2>
+    <p>Agents handle pop-up dialogs, read tables as data, save PDFs and test a page as a phone. You get a list of sites they can never touch, secrets they can type without seeing, and two new switches for how much they interrupt you.</p>
+
+    <h3>Sites agents can't use, and secrets</h3>
+    <ul class="plist">
+      <li><b>Sites agents can't use</b> in settings is a list that holds whatever else is on: your bank, your email, your password manager. A tab on one of these sites is never listed, shared or acted on, in bypass mode too. Agents can't open, fetch or download from one, and a shared tab that lands on one leaves the session. The popup has <b>Keep agents off this site</b> for the page you're on.</li>
+      <li>Secrets. Save a password or key in settings under a name, for one site. The agent types it by name and never sees the value: it goes from the extension into the field, the field shows dots, and everything Tether sends back has the name in place of the value. A saved flow holds only the name.</li>
+      <li>A script the agent runs on that page can still read the field, as any script on the page can. Keep secrets for sites where you'd let the agent act anyway.</li>
+    </ul>
+
+    <h3>Less interruption, when you want it</h3>
+    <ul class="plist">
+      <li><b>Skip approvals</b>, a switch under bypass mode, stops the questions before risky actions and uploads and the prompts for the agent's own window. A site you set to ask before every action still asks. It is off until you turn it on.</li>
+      <li><b>Don't bring tabs to the front</b> in settings opens the agent's tabs and window behind what you're doing. When it needs you, a notification takes you to the tab.</li>
+      <li>Bypass mode alone no longer skips the question before an upload. Turn on Skip approvals for that.</li>
+    </ul>
+
+    <h3>Dialogs</h3>
+    <ul class="plist">
+      <li>Every alert, confirm box, prompt and "Leave site?" box an agent's action opens is reported to it. Alerts get OK. A confirm box or prompt waits for the agent's answer, and other calls say a dialog is open instead of hanging.</li>
+      <li>A confirm box about deleting, paying or sending isn't accepted on the agent's word. You answer it, unless you already allowed the click that opened it.</li>
+      <li><b>When this site asks</b> in the popup sets a rule for a site's confirm boxes: the agent decides, always OK, or always Cancel.</li>
+      <li>Leaving a page with unsaved changes stays on the page and tells the agent, which can then choose to leave.</li>
+    </ul>
+
+    <h3>Tables, PDFs and several tabs at once</h3>
+    <ul class="plist">
+      <li><code>extract_table</code> reads tables, grids and lists of similar items (orders, results, cards) as Markdown, CSV or JSON. It can scroll a list that loads as you go, and reads virtualised grids such as AG Grid, including the columns that aren't drawn.</li>
+      <li><code>save_pdf</code> saves the page as a PDF in Downloads. Chrome and Edge print it with selectable text; Firefox builds one from screenshots or opens its own Save dialog.</li>
+      <li><code>read_text</code> and <code>extract_table</code> take a list of tabs and read up to 12 pages in one call, which is what comparing five open tabs needs.</li>
+    </ul>
+
+    <h3>Testing and debugging</h3>
+    <ul class="plist">
+      <li><code>emulate</code> makes a tab act like an iPhone, a Pixel, an iPad or a size you give, with a slow or offline network, dark mode or another location. Chrome and Edge.</li>
+      <li><code>screenshot</code> with a list of devices returns the page at each size in one call, for a layout review.</li>
+      <li><code>storage</code> reads and changes what a site keeps in localStorage, sessionStorage and IndexedDB, in Firefox too.</li>
+    </ul>
+
+    <h3>Smaller things</h3>
+    <ul class="plist">
+      <li>The agent's tabs go in a tab group of their own, and <b>Name groups after the agent</b> in settings names each group after its agent.</li>
+      <li>Long calls report progress, so a client that waits on progress no longer gives up at 60 seconds.</li>
+      <li>The outline handles inline SVGs: icons get their names, charts stay out of the way, and clickable shapes keep their refs.</li>
+      <li>Flows can save a PDF and answer a dialog. Agents start with 25 tools, out of 63.</li>
+    </ul>
+
+    <h3>Fixes</h3>
+    <ul class="plist">
+      <li>An agent could end a pause you set by asking you something with a short timeout. Your pause now stays until you resume, and it survives a restart of the extension.</li>
+      <li><code>end_session</code> with a tab also closed every window the agent had opened, and with a window id it could close one of yours. It now closes only the windows it opened.</li>
+      <li><b>Stop everything</b> left the agent's window as its own, so a tab opened in it afterwards was shared again.</li>
+      <li>A tab opened by a tab that joined through bypass mode stayed shared after bypass mode was turned off.</li>
+      <li><code>wait_for</code> failed when the page navigated while it waited. It now waits for the new page.</li>
+      <li><code>click_at</code> could land about 20 px too high just after Real input attached.</li>
+      <li><code>open_tab</code> could return before the new tab was ready for the next call, seen in Firefox.</li>
+    </ul>
+
+    <h2 id="v0-6-0">0.6.0 <small>27 November 2026</small></h2>
     <p>Agents can upload files from your computer without a file dialog, and drag things around a page.</p>
 
     <h3>Uploads</h3>
