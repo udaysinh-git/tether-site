@@ -311,6 +311,7 @@ section.block { padding: 110px 0 0; }
 .kicker { color: var(--text-2); font-size: 14px; font-weight: 500; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
 h2 { font: 650 clamp(30px, 3.6vw, 42px)/1.12 var(--head); letter-spacing: -0.02em; word-spacing: 0.04em; max-width: 20ch; }
 .sub { color: var(--text-2); font-size: 16.5px; max-width: 36em; margin-top: 14px; }
+video.launch { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 40px; border-radius: 16px; background: #141414; box-shadow: 0 0 0 1px rgb(255 251 240 / 0.1), 0 24px 60px rgb(0 0 0 / 0.35); }
 
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 40px; }
 @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
